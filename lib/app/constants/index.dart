@@ -12,7 +12,7 @@ const API_IP = "monmedia.bj";
 const API_URL = "https://monmedia.bj/api";
 // Site web (pages légales : /cgu, /politique-de-confidentialite...).
 const String WEBSITE_URL = "https://monmedia.bj";
-const PUSHER_API_KEY = "A_REMPLACER_PUSHER_KEY";
+const PUSHER_API_KEY = "0fe44ac921bf1cf4b22e";
 const PUSHER_API_CLUSTER = "eu";
 // Clé PUBLIQUE Moneroo (paiement en Mobile Money / carte). Anciennement
 // nommée FEEX_API_KEY (résidu d'une intégration FeexPay antérieure, jamais
@@ -44,7 +44,7 @@ const bool useExternalPaywall = false;
 // Utilisé UNIQUEMENT sur iOS, quel que soit `useExternalPaywall`.
 // Remplace par ta vraie clé publique API iOS depuis le dashboard RevenueCat.
 // ══════════════════════════════════════════════════════════════════════════
-const String REVENUECAT_IOS_API_KEY = "A_REMPLACER_REVENUECAT_IOS_KEY";
+const String REVENUECAT_IOS_API_KEY = "appl_PWZcuaTWEDfdfWQSLjWXOpPqTCy";
 
 // ══════════════════════════════════════════════════════════════════════════
 // SOUMISSION APP STORE SANS MÉDIAS (Espaces)
@@ -113,4 +113,4 @@ const String channelPaymentsIosMessage =
 
 // Identifiant client OAuth « Web » (Google Cloud / Firebase > Authentication >
 // Google). Même valeur que `client_id` de type 3 dans google-services.json.
-const String GOOGLE_WEB_CLIENT_ID = "A_REMPLACER_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com";
+const String GOOGLE_WEB_CLIENT_ID = "420797591868-rae3mr57em6378hhfk83ppkjdn3gokii.apps.googleusercontent.com";

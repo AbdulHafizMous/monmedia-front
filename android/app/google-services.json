@@ -12,7 +12,36 @@
           "package_name": "com.maxafrica.monmedia"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "420797591868-q93p4soae90ffvh9sjl8rsveqi2tm997.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maxafrica.monmedia",
+            "certificate_hash": "8a299891835996a6436d032cd3d3d227418e8aaf"
+          }
+        },
+        {
+          "client_id": "420797591868-r83uql57usuitj8i8cbkdqihcnu96gqo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maxafrica.monmedia",
+            "certificate_hash": "808551d33ffab7be9092ca717e6f81df6e3185ca"
+          }
+        },
+        {
+          "client_id": "420797591868-tvir5ngka0ae1bu7r5eaasb8ueftksnj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maxafrica.monmedia",
+            "certificate_hash": "deb5475765c1e91b8b796f83117406ef90afc298"
+          }
+        },
+        {
+          "client_id": "420797591868-rae3mr57em6378hhfk83ppkjdn3gokii.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC8fUM4qgdWQN-Taot2gO3nd5lrz3twz98"
@@ -20,7 +49,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "420797591868-rae3mr57em6378hhfk83ppkjdn3gokii.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "420797591868-d50uvtv045dm5125qh2b3k8ae7m23eg2.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.maxafrica.monmedia"
+              }
+            }
+          ]
         }
       }
     }
