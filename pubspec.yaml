@@ -142,8 +142,8 @@ flutter_native_splash:
     image_dark: assets/images/icon.png
     icon_background_color_dark: "#121212"
 
-  android: true
-  ios: true
+  android: false
+  ios: false
   web: false
   fullscreen: true
 

@@ -61,13 +61,13 @@ class OnboardingView extends GetView<OnboardingController> {
           ),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 48),
               child: Image.asset(LOGO_STACK_BLANC, width: 260),
             ),
-            const Spacer(),
+            const SizedBox(height: 60),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

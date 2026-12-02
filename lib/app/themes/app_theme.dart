@@ -37,7 +37,7 @@ class GPTheme {
 
   /// Logo (appbar + sidebar) pour l'index de section donné.
   static String logoForSection(int index) =>
-      index == 1 ? LOGO_BLOWMUSIC_NAV : LOGO_NAV;
+      index == 1 ? LOGO_BLOWMUSIC_NAV : LOGO;
 
   static TextTheme darkTextTheme = const TextTheme();
 

@@ -81,7 +81,10 @@ workflows:
 
       - name: Installer les pods iOS
         script: |
-          cd ios && pod install --repo-update
+          cd ios
+          rm -rf Pods Podfile.lock
+          pod repo update
+          pod install
 
       - name: Setup iOS code signing
         script: |

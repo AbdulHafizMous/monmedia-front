@@ -892,7 +892,7 @@ class _GridCard extends StatelessWidget {
               child: e.blow
                   ? Container(
                       width: double.infinity,
-                      color: GPTheme.primaryColor,
+                      color: GPTheme.blowmusicColor,
                       padding: const EdgeInsets.all(22),
                       child: Image.asset(LOGO_BLOWMUSIC, fit: BoxFit.contain),
                     )

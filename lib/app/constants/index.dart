@@ -97,8 +97,8 @@ const bool isBlowMusicActivated = true;
 // Logos / identité visuelle dédiés à Blowmusic (à remplacer par les vrais
 // assets une fois livrés par le design : assets/images/blowmusic_*.png).
 const String LOGO_BLOWMUSIC = 'assets/images/blowmusic_icon_blanc.png';
-const String LOGO_BLOWMUSIC_NAV = 'assets/images/blowmusic_logo_blanc.png';
-const String LOGO_BLOWMUSIC_NAV_LIGHT = 'assets/images/blowmusic_logo.png';
+const String LOGO_BLOWMUSIC_NAV = 'assets/images/Logo_Blowmusic3.png';
+const String LOGO_BLOWMUSIC_NAV_LIGHT = 'assets/images/Logo_Blowmusic3_blanc.png';
 
 // Clé utilisée dans GetStorage pour retenir quelle application l'utilisateur
 // a choisie ('monmedia' | 'blowmusic'). Voir AppModeService.
