@@ -52,6 +52,7 @@ class LoginView extends GetView<LoginController> {
                 width: 120,
                 cacheHeight: 120,
                 cacheWidth: 120,
+                filterQuality: FilterQuality.high,
               ),
 
               // Container(

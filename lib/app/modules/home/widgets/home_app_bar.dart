@@ -57,7 +57,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
               onPressed: () => ctrl.scaffoldKey.currentState?.openDrawer(),
             ),
       title: SizedBox(
-        height: 25,
+        height: 45,
         child: InkWell(
           onTap: () {
             if (canPop) {
@@ -68,7 +68,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           },
           child: Image.asset(
             LOGO_NAV,
-            height: 30,
+            height: 50,
             filterQuality: FilterQuality.high,
           ),
         ),

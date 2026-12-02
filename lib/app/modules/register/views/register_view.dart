@@ -53,6 +53,7 @@ class RegisterView extends GetView<RegisterController> {
                   width: 120,
                   cacheHeight: 120,
                   cacheWidth: 120,
+                  filterQuality: FilterQuality.high,
                 ),
                 // Container(
                 //   padding: const EdgeInsets.all(2),
