@@ -51,7 +51,6 @@ dependencies:
   cached_network_image: ^3.4.1   # cache disque des images du chat (économie de data)
   audio_service: ^0.18.17      # Lecture Blowmusic en arrière-plan + contrôles notif/écran verrouillé
   flutter_svg: ^2.3.0
-  google_maps_flutter: ^2.12.1
   font_awesome_flutter: ^11.0.0
   flutter_cache_manager: ^3.4.2
   chewie: ^1.13.1

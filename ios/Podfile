@@ -1,0 +1,109 @@
+# Podfile  Monmedia (Flutter)
+platform :ios, '15.0'
+
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure \"flutter pub get\" is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run \"flutter pub get\""
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+# -----------------------------------------------------------------------------
+# Correctif Xcode 26 / Swift 6.2 pour RevenueCat (pod natif tire par
+# purchases_flutter via PurchasesHybridCommon -> RevenueCat 5.67.1).
+#
+# Erreurs corrigees :
+#   - PaywallColor.swift : Invalid redeclaration of synthesized memberwise
+#     'init(stringRepresentation:)'
+#   - CustomerCenterConfigData.swift : Ambiguous use of 'init(stringRepresentation:)'
+#
+# Cause : l'init "designe" prive est declare dans une `extension` de la struct,
+# ce que le compilateur Swift de Xcode 26 n'accepte plus. Le correctif amont
+# (branche main de purchases-ios) le deplace dans le corps de la struct : on
+# applique exactement la meme modification au source du pod apres `pod install`.
+# Idempotent : sans effet si le source est deja corrige (futures versions).
+# -----------------------------------------------------------------------------
+def patch_revenuecat_paywall_color(installer)
+  path = File.join(installer.sandbox.root.to_s, 'RevenueCat', 'Sources', 'Paywalls', 'PaywallColor.swift')
+  unless File.exist?(path)
+    puts "[monmedia] PaywallColor.swift introuvable (#{path}) : patch ignore"
+    return
+  end
+
+  lines = File.readlines(path)
+  init_sig = 'private init(stringRepresentation: String, underlyingColor: (any Sendable)?)'
+  init_idx = lines.index { |l| l.include?(init_sig) }
+  marker_idx = lines.index { |l| l.include?('// MARK: - Public constructors') }
+  var_idx = lines.index { |l| l.include?('fileprivate var _underlyingColor: (any Sendable)?') }
+
+  if init_idx.nil? || marker_idx.nil? || var_idx.nil?
+    puts "[monmedia] PaywallColor.swift : structure inattendue, patch ignore"
+    return
+  end
+
+  if init_idx < marker_idx
+    puts "[monmedia] PaywallColor.swift deja corrige"
+    return
+  end
+
+  # Bloc : commentaire /// "Designated" initializer + init + 3 lignes + }
+  block_start = init_idx
+  block_start -= 1 if lines[block_start - 1].strip.start_with?('///')
+  block_end = init_idx
+  block_end += 1 until lines[block_end].strip == '}'
+  block = lines[block_start..block_end]
+
+  # Retire aussi la ligne vide qui precede le bloc dans l'extension
+  remove_from = block_start
+  remove_from -= 1 if lines[remove_from - 1].strip.empty?
+  lines.slice!(remove_from..block_end)
+
+  # Reinsere le bloc dans le corps de la struct, juste apres `_underlyingColor`
+  lines.insert(var_idx + 1, "\n", *block)
+
+  File.chmod(0644, path)
+  File.write(path, lines.join)
+  puts "[monmedia] PaywallColor.swift corrige pour Xcode 26"
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+    target.build_configurations.each do |config|
+      current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+      if current.nil? || current.to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+  end
+
+  patch_revenuecat_paywall_color(installer)
+end

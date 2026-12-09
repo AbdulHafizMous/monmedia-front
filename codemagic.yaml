@@ -83,8 +83,18 @@ workflows:
         script: |
           cd ios
           rm -rf Pods Podfile.lock
-          pod repo update
-          pod install
+          pod install --repo-update
+
+      - name: Verifier le correctif RevenueCat (Xcode 26)
+        script: |
+          # Le Podfile (post_install) deplace l'init prive de PaywallColor
+          # dans le corps de la struct. On echoue tot si ce n'est pas applique.
+          F=ios/Pods/RevenueCat/Sources/Paywalls/PaywallColor.swift
+          test -f "$F"
+          INIT_LINE=$(grep -n "private init(stringRepresentation: String, underlyingColor" "$F" | head -1 | cut -d: -f1)
+          MARK_LINE=$(grep -n "MARK: - Public constructors" "$F" | head -1 | cut -d: -f1)
+          echo "init ligne $INIT_LINE / MARK ligne $MARK_LINE"
+          test "$INIT_LINE" -lt "$MARK_LINE"
 
       - name: Setup iOS code signing
         script: |
