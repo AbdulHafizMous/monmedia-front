@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "420797591868-4u400aqglr804r26hcualsbr1h5alocg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maxafrica.monmedia",
+            "certificate_hash": "0a2f2c3daf05c44ac985c51bceeefa95bae0175b"
+          }
+        },
+        {
           "client_id": "420797591868-6qe9iefihdli65dqr4a4e7dqubm7neot.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

@@ -9,7 +9,8 @@ class SectionHelper {
   }
 
   static Color get color {
-    return GPTheme.colorForSection(index);
+    return Colors.white;
+    // return GPTheme.colorForSection(index);
   }
 
   static Color get colorAdjusted {

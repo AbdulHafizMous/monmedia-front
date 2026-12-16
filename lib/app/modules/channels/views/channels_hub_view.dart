@@ -961,7 +961,7 @@ class _ListTile extends StatelessWidget {
                     height: 54,
                     child: e.blow
                         ? Container(
-                            color: GPTheme.primaryColor,
+                            color: GPTheme.blowmusicColor,
                             padding: const EdgeInsets.all(10),
                             child: Image.asset(
                               LOGO_BLOWMUSIC,

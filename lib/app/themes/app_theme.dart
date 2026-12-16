@@ -8,7 +8,7 @@ class GPTheme {
   // ── Charte Monmedia ─────────────────────────────────────────────────────
   // Marine #303880 (primaire), cyan #00A8F0 (accent), dégradé du logo
   // rose -> violet -> bleu -> cyan. Blowmusic garde son rouge #F80030.
-  static Color primaryColor = const Color(0xFF303880);
+  static Color primaryColor = const Color(0xFF282F6B);
   static Color secondaryColor = const Color(0x55303880);
   static Color accentColor = const Color(0xFF00A8F0);
   static Color blowmusicColor = const Color(0xFFF80030);
