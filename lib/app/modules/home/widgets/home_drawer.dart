@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:monmedia/app/components/channels_drawer_tile.dart';
 import 'package:monmedia/app/components/drawer_btn.dart';
 import 'package:monmedia/app/components/drawer_parts.dart';
@@ -33,9 +34,10 @@ class HomeDrawer extends StatelessWidget {
     final userRole = activeUser.value.role;
     final section = sections[activeSectionIndex];
 
+    final roleKey = userRole.toLowerCase().trim();
     final dynamicItems = section.drawerItems.where((item) {
       if (item.requiredRoles.isEmpty) return true;
-      return item.requiredRoles.contains(userRole);
+      return item.requiredRoles.any((r) => r.toLowerCase().trim() == roleKey);
     }).toList();
 
     final sectionColor = GPTheme.colorForSection(activeSectionIndex);
@@ -76,7 +78,15 @@ class HomeDrawer extends StatelessWidget {
                 title: item.title,
                 icon: _dynamicIcon(item),
                 flutterIcon: item.icon,
-                callback: () => ctrl.navigateTo(item.route ?? ''),
+                callback: () {
+                  final url = item.externalUrl;
+                  if (url != null) {
+                    // Admin : la gestion se fait sur le site web.
+                    launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                    return;
+                  }
+                  ctrl.navigateTo(item.route ?? '');
+                },
                 accentColor: linkColor,
               ),
             ),

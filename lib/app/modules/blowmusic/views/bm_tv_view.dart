@@ -1,6 +1,6 @@
 // lib/app/modules/blowmusic/views/bm_tv_view.dart
 //
-// Blow TV : chaîne 24h/24 pilotée par la grille de programmation du backend.
+// Blowmusic : programmation vidéo 24h/24 pilotée par la grille de programmation du backend.
 //
 // Le backend ne diffuse rien : il indique QUELLE vidéo doit passer maintenant et À QUELLE
 // POSITION (GET /blowmusic/tv/now). Ce widget lit cette vidéo au bon endroit : tous les
@@ -320,7 +320,7 @@ class _BmTvViewState extends State<BmTvView> with WidgetsBindingObserver {
     final c = _c;
     if (c == null || !c.value.isInitialized) return;
     _fs = true;
-    final title = (_now?['item']?['title'] ?? 'Blow TV').toString();
+    final title = (_now?['item']?['title'] ?? 'Blowmusic').toString();
     Get.to(
       () => LiveFullscreenPage(controller: c, title: title, isLive: true),
       transition: Transition.fade,
@@ -371,13 +371,13 @@ class _BmTvViewState extends State<BmTvView> with WidgetsBindingObserver {
     if (d['enabled'] == false) {
       return _message(
         icon: Icons.tv_off_rounded,
-        text: 'Aucun direct pour le moment. La chaîne Blow TV 24h/24 n\'est pas encore activée.',
+        text: 'Aucun direct pour le moment. La programmation 24h/24 n\'est pas encore activée.',
       );
     }
     if (d['item'] is! Map && d['live_window'] is! Map) {
       return _message(
         icon: Icons.video_library_outlined,
-        text: 'Blow TV est activée mais aucune vidéo n\'est programmée pour le moment. Revenez bientôt.',
+        text: 'La programmation 24h/24 est activée mais aucune vidéo n\'est programmée pour le moment. Revenez bientôt.',
       );
     }
 
@@ -389,7 +389,7 @@ class _BmTvViewState extends State<BmTvView> with WidgetsBindingObserver {
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
-    final channel = (d['title'] ?? 'Blow TV').toString();
+    final channel = (d['title'] ?? 'Blowmusic').toString();
 
     return RefreshIndicator(
       onRefresh: _refresh,
@@ -930,7 +930,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
 }
 
 
-/// Carte « Blow TV en ce moment » pour l'onglet Accueil : montre ce qui passe sur la chaîne 24h/24
+/// Carte « Blowmusic en ce moment » pour l'onglet Accueil : montre ce qui passe sur la chaîne 24h/24
 /// et ouvre l'onglet Direct d'un appui. Invisible si la chaîne est désactivée ou vide.
 class BmTvHomeCard extends StatefulWidget {
   final Color accent;
@@ -978,7 +978,7 @@ class _BmTvHomeCardState extends State<BmTvHomeCard> {
     final accent = widget.accent;
     final title = liveWin != null ? (liveWin['title'] ?? 'Direct').toString() : (item!['title'] ?? '').toString();
     final thumb = item?['thumbnail']?.toString();
-    final channel = (d['title'] ?? 'Blow TV').toString();
+    final channel = (d['title'] ?? 'Blowmusic').toString();
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),

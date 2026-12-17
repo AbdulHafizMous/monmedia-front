@@ -1,6 +1,7 @@
 // lib/app/modules/social_premium/controllers/social_premium_controller.dart
 
 import 'dart:async';
+import 'package:monmedia/app/utils/payment_access.dart';
 import 'dart:io' show Platform;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -116,7 +117,7 @@ class SocialPremiumController extends GetxController {
     required BuildContext context,
     required Subscription plan,
   }) {
-    if (shouldSkipPayments) {
+    if (paymentsHidden) {
       Get.snackbar('Indisponible', paymentsUnavailableMessage);
       return Future.value();
     }

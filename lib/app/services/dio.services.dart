@@ -50,6 +50,13 @@ class RequestService {
             options.headers["Authorization"] = "Bearer $token";
           }
 
+          // iOS sans paiement : on le signale au serveur, qui (si l'option
+          // « Mode iOS sans paiement » est activée au dashboard) sert alors
+          // tous les contenus comme lisibles.
+          if (shouldSkipPayments) {
+            options.headers["X-Skip-Payments"] = "1";
+          }
+
           debugPrint("Requesting: ${options.uri}");
           return handler.next(options);
         },

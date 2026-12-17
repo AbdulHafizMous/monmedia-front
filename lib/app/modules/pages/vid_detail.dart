@@ -17,6 +17,7 @@ import 'package:monmedia/app/modules/videos/controllers/videos_controller.dart';
 import 'package:monmedia/app/themes/app_theme.dart';
 import 'package:monmedia/app/utils/media_downloader.dart';
 import 'package:monmedia/app/utils/share_helper.dart';
+import 'package:monmedia/app/utils/payment_access.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THEME HELPERS
@@ -949,7 +950,7 @@ class _VidDetailState extends State<VidDetail> {
         ],
         if (!v.canRead) ...[
           const SizedBox(height: 10),
-          Text('La suite de cet article est réservée aux abonnés.', style: TextStyle(color: context.primaryLabel.withValues(alpha: .7), fontStyle: FontStyle.italic)),
+          Text(paymentsHidden ? 'La suite de cet article n\'est pas disponible pour le moment.' : 'La suite de cet article est réservée aux abonnés.', style: TextStyle(color: context.primaryLabel.withValues(alpha: .7), fontStyle: FontStyle.italic)),
         ],
       ]),
     );
@@ -1016,7 +1017,7 @@ class _VidDetailState extends State<VidDetail> {
                   ),
 
                 // PREMIUM pill
-                if (v.isPremium && !v.isLiveNow)
+                if (v.isPremium && !v.isLiveNow && !paymentsHidden)
                   _TagPill(
                     label: 'PREMIUM',
                     bgColor: Colors.amber.shade600,
@@ -1632,6 +1633,24 @@ class _PremiumOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Super Admin / iOS sans paiement : aucun accès payant proposé.
+    if (paymentsHidden) {
+      return Container(
+        color: Colors.transparent,
+        alignment: Alignment.center,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.black.withOpacity(0.55),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: const Text(
+            'Contenu indisponible pour le moment',
+            style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+          ),
+        ),
+      );
+    }
     return GestureDetector(
       onTap: () => _showSheet(context),
       child: Container(

@@ -113,7 +113,7 @@ class _AboutPageState extends State<AboutPage> {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  "› BLOW TV : Une programmation vidéo 24h/24 ;",
+                  "› TÉLÉ : La programmation vidéo Blowmusic 24h/24 ;",
                   style: TextStyle(color: Colors.white, fontSize: 15),
                 ),
                 SizedBox(height: 10),

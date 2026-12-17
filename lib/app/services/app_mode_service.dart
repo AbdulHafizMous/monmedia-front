@@ -1,7 +1,7 @@
 // lib/app/services/app_mode_service.dart
 //
 // Monmedia comporte deux « coquilles » : Monmedia (chaînes, médias, lives) et
-// Blowmusic (module musique/radio/Blow TV, thème rouge). Ce service mémorise la
+// Blowmusic (module musique/radio/vidéo 24h/24, thème rouge). Ce service mémorise la
 // coquille active (ciblage pub, catégorie de notifications, routes d'accueil).
 
 import 'package:get_storage/get_storage.dart';

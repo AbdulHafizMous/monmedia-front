@@ -91,7 +91,7 @@ bool get shouldSkipMedia =>
 // ══════════════════════════════════════════════════════════════════════════
 const bool isDebuggingIap = false;
 
-// Blowmusic (musique, radio, Blow TV) : module intégré à Monmedia.
+// Blowmusic (musique, radio, programmation vidéo 24h/24) : module intégré à Monmedia.
 const bool isBlowMusicActivated = true;
 
 // Logos / identité visuelle dédiés à Blowmusic (à remplacer par les vrais

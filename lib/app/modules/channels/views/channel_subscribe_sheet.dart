@@ -13,6 +13,7 @@ import 'package:monmedia/app/constants/index.dart';
 import 'package:monmedia/app/data/models/channel_model.dart';
 import 'package:monmedia/app/services/dio.services.dart';
 import 'package:monmedia/app/utils/toast_helper.dart';
+import 'package:monmedia/app/utils/payment_access.dart';
 
 class ChannelSubscribeSheet extends StatefulWidget {
   final ChannelModel channel;
@@ -20,6 +21,8 @@ class ChannelSubscribeSheet extends StatefulWidget {
   const ChannelSubscribeSheet({super.key, required this.channel, required this.onChanged});
 
   static Future<void> show(BuildContext context, ChannelModel channel, Future<void> Function() onChanged) {
+    // Super Admin / iOS sans paiement : aucune feuille d'abonnement.
+    if (paymentsHidden) return Future.value();
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -40,7 +43,7 @@ class _ChannelSubscribeSheetState extends State<ChannelSubscribeSheet> {
   ChannelModel get ch => widget.channel;
 
   Future<void> _subscribe(ChannelPlanModel plan) async {
-    if (shouldSkipPayments) {
+    if (paymentsHidden) {
       ToastHelper.showToast(paymentsUnavailableMessage, backgroundColor: Colors.orange, textColor: Colors.white);
       return;
     }

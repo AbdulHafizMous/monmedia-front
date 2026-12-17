@@ -9,11 +9,16 @@ class DrawerItem {
   final String? route;
   final List<String> requiredRoles;
 
+  /// Si renseigné, le menu ouvre ce lien dans le navigateur externe (au lieu
+  /// de naviguer dans l'app). Utilisé pour renvoyer l'admin vers le site web.
+  final String? externalUrl;
+
   const DrawerItem({
     required this.title,
     required this.icon,
     this.route,
     this.requiredRoles = const [],
+    this.externalUrl,
   });
 }
 
@@ -62,10 +67,12 @@ final sections = [
         route: "/partner-channels",
         requiredRoles: ["Partner"],
       ),
+      // La gestion (admin) se fait uniquement sur le site web : un seul bouton,
+      // qui ouvre la page de connexion du site.
       DrawerItem(
-        title: "Gérer les médias",
-        icon: Icons.settings_outlined,
-        route: "/home/spaces/manage",
+        title: "Gérer sur le site web",
+        icon: Icons.open_in_new_rounded,
+        externalUrl: "https://monmedia.bj/login",
         requiredRoles: ["Admin", "Super Admin"],
       ),
     ],

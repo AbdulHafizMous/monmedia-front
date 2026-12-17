@@ -19,6 +19,7 @@ import 'package:monmedia/app/services/dio.services.dart';
 import 'package:monmedia/app/themes/app_theme.dart';
 import 'package:video_player/video_player.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:monmedia/app/utils/payment_access.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THEME HELPERS
@@ -45,7 +46,7 @@ class SpaceView extends GetView<SpaceController> {
       bottomNavigationBar: controller.isChannel
           ? Obx(() {
               final ch = controller.channel.value;
-              if (ch == null || ch.isSubscribed || ch.isOwner || ch.plans.isEmpty) {
+              if (paymentsHidden || ch == null || ch.isSubscribed || ch.isOwner || ch.plans.isEmpty) {
                 return const SizedBox.shrink();
               }
               final cheapest = ch.plans.map((p) => p.price).reduce((a, b) => a < b ? a : b).round();
@@ -256,6 +257,8 @@ class _SpaceBodyState extends State<_SpaceBody> with TickerProviderStateMixin {
                   ),
                   onPressed: () => Get.to(() => ShortsFeedView(channelId: _ctrl.spaceId)),
                 ),
+                // Abonnement à la chaîne : masqué pour le Super Admin et sur iOS sans paiement.
+                if (!paymentsHidden)
                 IconButton(
                   tooltip: 'Paramètres de la chaîne',
                   icon: Container(
@@ -2251,7 +2254,7 @@ class _VideoCardGrid extends StatelessWidget {
               overlayBadges: [
                 if (video.isLiveNow)
                   Positioned(top: 6, left: 6, child: _liveBadge()),
-                if (video.isPremium && !video.isLiveNow)
+                if (video.isPremium && !video.isLiveNow && !paymentsHidden)
                   Positioned(top: 6, right: 6, child: _premiumBadge()),
                 if (!video.canRead)
                   Positioned(
@@ -2274,7 +2277,7 @@ class _VideoCardGrid extends StatelessWidget {
                             color: Colors.white70,
                             size: 10,
                           ),
-                          if (video.ppvPrice != null) ...[
+                          if (video.ppvPrice != null && !paymentsHidden) ...[
                             const SizedBox(width: 3),
                             Text(
                               '${video.ppvPrice!.toStringAsFixed(0)} XOF',
@@ -2434,7 +2437,7 @@ class _VideoCardList extends StatelessWidget {
               overlayBadges: [
                 if (video.isLiveNow)
                   Positioned(top: 5, left: 5, child: _liveBadge()),
-                if (video.isPremium && !video.isLiveNow)
+                if (video.isPremium && !video.isLiveNow && !paymentsHidden)
                   Positioned(top: 5, right: 5, child: _premiumBadge()),
                 if (!video.canRead)
                   Positioned(bottom: 5, right: 5, child: _lockBadge()),
@@ -2536,7 +2539,8 @@ class _VideoCardList extends StatelessWidget {
                             ),
                             if (video.isPremium &&
                                 !video.canRead &&
-                                video.ppvPrice != null)
+                                video.ppvPrice != null &&
+                                !paymentsHidden)
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [

@@ -19,6 +19,7 @@ import 'package:monmedia/app/utils/toast_helper.dart';
 import 'package:monmedia/app/utils/share_helper.dart';
 import 'package:video_player/video_player.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:monmedia/app/utils/payment_access.dart';
 
 /// Ouvre le bon lecteur : short vertical → fil plein écran, sinon page vidéo.
 Future<void> openVideoSmart(SpaceVideo video, {List<SpaceVideo> siblings = const []}) async {
@@ -405,6 +406,20 @@ class _ShortPageState extends State<_ShortPage> {
   }
 
   Widget _lockOverlay() {
+    // Super Admin / iOS sans paiement : ni abonnement ni achat proposés.
+    if (paymentsHidden) {
+      return Container(
+        color: Colors.black54,
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: const Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.lock_rounded, color: Colors.white, size: 54),
+            SizedBox(height: 12),
+            Text('Contenu indisponible pour le moment', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+          ]),
+        ),
+      );
+    }
     return Container(
       color: Colors.black54,
       padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -489,7 +504,7 @@ class _ShortPageState extends State<_ShortPage> {
             if ((v.spaceLogoUrl ?? '').isNotEmpty) CircleAvatar(radius: 14, backgroundImage: NetworkImage(v.spaceLogoUrl!)),
             if ((v.spaceLogoUrl ?? '').isNotEmpty) const SizedBox(width: 8),
             Flexible(child: Text(v.spaceName ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15))),
-            if (v.isPremium) ...[
+            if (v.isPremium && !paymentsHidden) ...[
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),

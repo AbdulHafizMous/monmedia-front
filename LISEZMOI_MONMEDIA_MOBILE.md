@@ -6,7 +6,7 @@ Elle contient toute la partie média de l'ancien Grandpublic, Blowmusic compris.
 ## Contenu
 
 - **Média** (écran d’accueil, sans barre du bas) : hub des chaînes, chaîne (vidéos, shorts, articles, lives), abonnement par chaîne (Moneroo / RevenueCat iOS), espaces, favoris, recherche, espace partenaire (Mes chaînes).
-- **Blowmusic** : présenté dans la liste des médias (aucun menu en bas ni onglet dédié) ; ouvre sa propre coquille rouge `#F80030` : accueil, lecteur audio en arrière-plan, shows, playlists, direct, Blow TV 24h/24, mini-lecteur, tickets de direct. Aussi ouvert par les notifications `bm_*` et les liens de partage.
+- **Blowmusic** : présenté dans la liste des médias (aucun menu en bas ni onglet dédié) ; ouvre sa propre coquille rouge `#F80030` : accueil, lecteur audio en arrière-plan, shows, playlists, direct, programmation vidéo 24h/24, mini-lecteur, tickets de direct. Aussi ouvert par les notifications `bm_*` et les liens de partage.
 - Profil, notifications (filtres Média / Compte / Blowmusic), centres d'intérêt, pubs (bannières, plein écran d'entrée, interstitiels, natives, pré-roll), complétion de profil progressive.
 - Charte : marine `#303880`, cyan `#00A8F0`, dégradé du logo (rose, violet, bleu, cyan). Logos dans `assets/images/` (monmedia_*, blowmusic_*).
 

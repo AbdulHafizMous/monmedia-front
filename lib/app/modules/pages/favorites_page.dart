@@ -17,6 +17,7 @@ import 'package:monmedia/app/modules/videos/views/videos_view.dart';
 import 'package:monmedia/app/services/dio.services.dart';
 import 'package:video_player/video_player.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:monmedia/app/utils/payment_access.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THEME HELPERS (même pattern que le reste de l'app)
@@ -776,7 +777,7 @@ class _VideoCardGrid extends StatelessWidget {
               overlayBadges: [
                 if (video.isLiveNow)
                   Positioned(top: 6, left: 6, child: _liveBadge()),
-                if (video.isPremium && !video.isLiveNow)
+                if (video.isPremium && !video.isLiveNow && !paymentsHidden)
                   Positioned(top: 6, right: 6, child: _premiumBadge()),
 
                 if (!video.canRead)
@@ -800,7 +801,7 @@ class _VideoCardGrid extends StatelessWidget {
                             color: Colors.white70,
                             size: 10,
                           ),
-                          if (video.ppvPrice != null) ...[
+                          if (video.ppvPrice != null && !paymentsHidden) ...[
                             const SizedBox(width: 3),
                             Text(
                               '${video.ppvPrice!.toStringAsFixed(0)} XOF',
@@ -1066,7 +1067,7 @@ class _VideoCardList extends StatelessWidget {
               overlayBadges: [
                 if (video.isLiveNow)
                   Positioned(top: 5, left: 5, child: _liveBadge()),
-                if (video.isPremium && !video.isLiveNow)
+                if (video.isPremium && !video.isLiveNow && !paymentsHidden)
                   Positioned(top: 5, right: 5, child: _premiumBadge()),
                 Positioned(
                   bottom: 5,
@@ -1201,7 +1202,8 @@ class _VideoCardList extends StatelessWidget {
                             ),
                             if (video.isPremium &&
                                 !video.canRead &&
-                                video.ppvPrice != null)
+                                video.ppvPrice != null &&
+                                !paymentsHidden)
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [

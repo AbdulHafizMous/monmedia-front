@@ -1,6 +1,7 @@
 // lib/app/modules/videos/controllers/videos_controller.dart
 
 import 'dart:async';
+import 'package:monmedia/app/utils/payment_access.dart';
 import 'dart:io' show Platform;
 import 'dart:math';
 import 'package:dio/dio.dart';
@@ -287,7 +288,7 @@ class VideosController extends GetxController {
     required SpaceVideo video,
     required VoidCallback onPurchaseSuccess,
   }) {
-    if (shouldSkipPayments) {
+    if (paymentsHidden) {
       Get.snackbar('Indisponible', paymentsUnavailableMessage);
       return Future.value();
     }

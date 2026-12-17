@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:monmedia/app/components/moneroo_webview_payment_page.dart';
 import 'package:monmedia/app/services/live_access_service.dart';
+import 'package:monmedia/app/utils/payment_access.dart';
 
 /// Barrière d'accès d'un direct payant + présence (heartbeat) :
 ///  - direct gratuit ou accès déjà acquis → affiche [builder] et signale sa présence toutes les 20 s ;
@@ -86,6 +87,7 @@ class _LiveGateState extends State<LiveGate> {
   }
 
   Future<void> _pay() async {
+    if (paymentsHidden) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -125,6 +127,26 @@ class _LiveGateState extends State<LiveGate> {
   Widget build(BuildContext context) {
     if (!_locked) return widget.builder(context, _stream, _youtube);
     final fg = widget.dark ? Colors.white : Colors.black87;
+    // Super Admin / iOS sans paiement : pas de prix ni de bouton de déblocage.
+    if (paymentsHidden) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: widget.dark ? Colors.white10 : Colors.black.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: widget.accent.withValues(alpha: 0.5)),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.lock_rounded, size: 40, color: widget.accent),
+          const SizedBox(height: 10),
+          Text('Direct indisponible', style: TextStyle(color: fg, fontWeight: FontWeight.w900, fontSize: 18)),
+          const SizedBox(height: 4),
+          Text(widget.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg.withValues(alpha: 0.7))),
+        ]),
+      );
+    }
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.all(16),

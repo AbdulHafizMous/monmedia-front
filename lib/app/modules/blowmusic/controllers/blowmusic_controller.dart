@@ -20,6 +20,7 @@ import 'package:monmedia/app/services/app_mode_service.dart';
 import 'package:monmedia/app/services/bm_audio_handler.dart';
 import 'package:monmedia/app/services/dio.services.dart';
 import 'package:monmedia/app/services/recent_history_service.dart';
+import 'package:monmedia/app/utils/payment_access.dart';
 
 class BmTrack {
   final int id;
@@ -901,7 +902,7 @@ class BlowMusicController extends GetxController {
   Future<bool> payForLive() async {
     final lv = liveStream.value;
     if (lv == null) return false;
-    if (shouldSkipPayments) {
+    if (paymentsHidden) {
       ToastHelper.showToast(paymentsUnavailableMessage, backgroundColor: Colors.orange, textColor: Colors.white);
       return false;
     }

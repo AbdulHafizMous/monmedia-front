@@ -23,6 +23,7 @@ import 'bm_player_page.dart';
 import 'bm_playlist_page.dart';
 import 'bm_shows_tab.dart';
 import 'bm_tv_view.dart';
+import 'package:monmedia/app/utils/payment_access.dart';
 
 class BlowMusicHomeView extends GetView<BlowMusicController> {
   const BlowMusicHomeView({super.key});
@@ -885,7 +886,7 @@ class _LiveTab extends StatelessWidget {
     return Obx(() {
       final live = ctrl.liveStream.value;
       if (live == null) {
-        // Pas de direct OBS : la chaîne Blow TV (grille de programmation 24h/24) prend le relais.
+        // Pas de direct OBS : la programmation Blowmusic 24h/24 (grille de programmation) prend le relais.
         return BmTvView(accent: accent, fg: fg);
       }
 
@@ -969,7 +970,7 @@ class _LiveTab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              if (live['is_paid'] == true)
+              if (live['is_paid'] == true && !paymentsHidden)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Container(
