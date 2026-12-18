@@ -22,11 +22,27 @@
           }
         },
         {
+          "client_id": "420797591868-6q2okerj2aq39tc92hk5e6ooj4fuaer7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maxafrica.monmedia",
+            "certificate_hash": "0510ac55b1eafe0da7f604e54206fd8f81adb07d"
+          }
+        },
+        {
           "client_id": "420797591868-6qe9iefihdli65dqr4a4e7dqubm7neot.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.maxafrica.monmedia",
             "certificate_hash": "2621c3ef6e8b0fcaf67c3946c67400679ea52c47"
+          }
+        },
+        {
+          "client_id": "420797591868-enlihqd2o8lhk46g9d5jq3utt1m4jeig.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maxafrica.monmedia",
+            "certificate_hash": "b0a7fd3a8efec368ae973730d0720bf218af3fd2"
           }
         },
         {

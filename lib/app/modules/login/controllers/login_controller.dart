@@ -118,14 +118,14 @@ class LoginController extends GetxController {
         return;
       }
 
-      step = 'google.signOut';
+      // step = 'google.signOut';
       // 0. Nettoie toute session Google résiduelle/corrompue avant de relancer
       //    le flux (évite les échecs silencieux au 2e essai sur iPad/iPhone).
-      try {
-        await GoogleSignIn.instance.signOut();
-      } catch (_) {
+      // try {
+      //  await GoogleSignIn.instance.signOut();
+      // } catch (_) {
         // Ignoré : pas de session à nettoyer.
-      }
+      // }
 
       step = 'google.authenticate';
       // 1. Obtient le Google ID Token
