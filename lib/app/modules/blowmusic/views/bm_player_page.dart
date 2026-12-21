@@ -175,6 +175,18 @@ class _BmPlayerPageState extends State<BmPlayerPage>
                         ),
                         if (t.isVideo)
                           IconButton(
+                            tooltip: ctrl.dataSaver.value
+                                ? 'Qualité automatique'
+                                : 'Économie de données',
+                            onPressed: ctrl.toggleDataSaver,
+                            icon: Icon(
+                              Icons.data_saver_on_rounded,
+                              color: ctrl.dataSaver.value ? accent : Colors.white,
+                              size: 26,
+                            ),
+                          ),
+                        if (t.isVideo)
+                          IconButton(
                             tooltip: ctrl.audioOnly.value
                                 ? 'Afficher la vidéo'
                                 : 'Écouter le son seulement',

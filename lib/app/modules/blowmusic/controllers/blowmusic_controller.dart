@@ -178,6 +178,11 @@ class BlowMusicController extends GetxController {
   static const _audioOnlyKey = 'bm_audio_only';
   final audioOnly = false.obs;
 
+  /// « Économie de données » : les vidéos HLS (playlists) sont lues en basse qualité
+  /// (≤ 360p). Sans effet sur les directs. Appliqué au prochain titre lancé.
+  static const _dataSaverKey = 'bm_data_saver';
+  final dataSaver = false.obs;
+
   /// Filtre de la bibliothèque : all | audio | video
   final libType = 'all'.obs;
   final latestVideos = <BmTrack>[].obs;
@@ -195,6 +200,7 @@ class BlowMusicController extends GetxController {
   void onInit() {
     super.onInit();
     audioOnly.value = GetStorage().read<bool>(_audioOnlyKey) ?? false;
+    dataSaver.value = GetStorage().read<bool>(_dataSaverKey) ?? false;
     loadHome();
     loadFavorites();
     loadPlaylists();
@@ -403,6 +409,41 @@ class BlowMusicController extends GetxController {
     }
   }
 
+  /// Lit la playlist maître HLS et renvoie l'URL de la variante la plus légère
+  /// (≤ 360p, ou la plus petite en « audio seul »). Toute erreur → URL d'origine.
+  Future<String> _lowVariantUrl(String master, {required bool audioOnlyMode}) async {
+    try {
+      final res = await http.get(Uri.parse(master)).timeout(const Duration(seconds: 6));
+      if (res.statusCode != 200 || !res.body.contains('#EXT-X-STREAM-INF')) return master;
+      final lines = res.body.split(RegExp(r'[\r\n]+')).map((l) => l.trim()).toList();
+      final variants = <({int bw, int h, String uri})>[];
+      for (var i = 0; i < lines.length - 1; i++) {
+        if (!lines[i].startsWith('#EXT-X-STREAM-INF')) continue;
+        final bw = int.tryParse(RegExp(r'BANDWIDTH=(\d+)').firstMatch(lines[i])?.group(1) ?? '') ?? 0;
+        final h = int.tryParse(RegExp(r'RESOLUTION=\d+x(\d+)').firstMatch(lines[i])?.group(1) ?? '') ?? 0;
+        var j = i + 1;
+        while (j < lines.length && (lines[j].isEmpty || lines[j].startsWith('#'))) {
+          j++;
+        }
+        if (j < lines.length) variants.add((bw: bw, h: h, uri: lines[j]));
+      }
+      if (variants.isEmpty) return master;
+      variants.sort((a, b) => a.bw.compareTo(b.bw));
+      var pick = variants.first;
+      if (!audioOnlyMode) {
+        final ok = variants.where((v) => v.h > 0 && v.h <= 360).toList();
+        if (ok.isNotEmpty) pick = ok.last;
+      }
+      final base = Uri.parse(master);
+      var out = base.resolve(pick.uri);
+      // Lien signé (token Bunny) : on garde les paramètres de la playlist maître.
+      if (!out.hasQuery && base.hasQuery) out = out.replace(query: base.query);
+      return out.toString();
+    } catch (_) {
+      return master;
+    }
+  }
+
   /// Initialise le lecteur avec une URL
   Future<void> _initPlayer(String url, {required bool isLiveStream, bool? videoMode}) async {
     playbackState.value = BmPlaybackState.loading;
@@ -414,6 +455,15 @@ class BlowMusicController extends GetxController {
     if (resolvedUrl == null) {
       playbackState.value = BmPlaybackState.error;
       return;
+    }
+
+    // Vidéo HLS à la demande (playlists) : en économie de données ou en « audio seul »,
+    // on lit la plus petite qualité au lieu de laisser le lecteur monter en HD.
+    var finalUrl = resolvedUrl;
+    if (!isLiveStream &&
+        resolvedUrl.toLowerCase().contains('.m3u8') &&
+        (dataSaver.value || videoMode == false)) {
+      finalUrl = await _lowVariantUrl(resolvedUrl, audioOnlyMode: videoMode == false);
     }
 
     // Déterminer si le flux est susceptible d'être une vidéo / HLS
@@ -428,7 +478,7 @@ class BlowMusicController extends GetxController {
 
     try {
       final ctl = VideoPlayerController.networkUrl(
-        Uri.parse(resolvedUrl),
+        Uri.parse(finalUrl),
         videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true, allowBackgroundPlayback: true),
       );
       videoPlayerController = ctl;
@@ -746,6 +796,17 @@ class BlowMusicController extends GetxController {
     if (t != null && t.isVideo && !isPlayingLive.value) {
       isVideo.value = !audioOnly.value;
     }
+  }
+
+  /// Active / coupe l'économie de données (effet au prochain titre vidéo lancé).
+  void toggleDataSaver() {
+    dataSaver.value = !dataSaver.value;
+    GetStorage().write(_dataSaverKey, dataSaver.value);
+    ToastHelper.showToast(
+      dataSaver.value
+          ? 'Économie de données activée : vidéos en basse qualité au prochain titre.'
+          : 'Qualité automatique rétablie au prochain titre.',
+    );
   }
 
   void setLibType(String t) {
