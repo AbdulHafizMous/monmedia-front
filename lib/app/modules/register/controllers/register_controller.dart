@@ -513,7 +513,7 @@ class RegisterController extends GetxController {
 
   // ══════════════════════════════════════════════════════════════════════════
   // MOCK SOCIAL RESPONSE
-  // 🔧 Modifie ces valeurs pour tester chaque cas :
+  // Modifie ces valeurs pour tester chaque cas :
   // Cas 1 — connexion directe  : is_active: true,  is_otp_verified: true,  needs_completion: false
   // Cas 2 — complétion profil  : is_active: true,  is_otp_verified: true,  needs_completion: true
   // Cas 3 — OTP à valider      : is_active: true,  is_otp_verified: false, needs_completion: false

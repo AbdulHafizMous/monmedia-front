@@ -21,13 +21,13 @@ class ShareHelper {
     String? subtitle,
     required String link,
   }) {
-    final b = StringBuffer('📣 $title');
+    final b = StringBuffer('$title');
     if (subtitle != null && subtitle.trim().isNotEmpty) {
       final s = subtitle.trim();
       b.write('\n\n${s.length > 140 ? '${s.substring(0, 140)}…' : s}');
     }
-    b.write('\n\n👉 $link');
-    b.write('\n\n📲 Ouvre-le dans Monmedia — télécharge l\'application si tu ne l\'as pas encore.');
+    b.write('\n\n$link');
+    b.write('\n\nOuvre-le dans Monmedia — télécharge l\'application si tu ne l\'as pas encore.');
     return b.toString();
   }
 

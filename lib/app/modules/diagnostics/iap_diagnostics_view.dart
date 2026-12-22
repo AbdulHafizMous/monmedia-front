@@ -79,7 +79,7 @@ class _IapDiagnosticsViewState extends State<IapDiagnosticsView> {
                   const Padding(
                     padding: EdgeInsets.only(top: 4),
                     child: Text(
-                      "⚠️ RevenueCat/StoreKit n'est initialisé que sur iOS. "
+                      "RevenueCat/StoreKit n'est initialisé que sur iOS. "
                       "Sur cet appareil, les tests ci-dessous ne feront rien "
                       "de réel — ouvre cet écran sur un iPhone pour un vrai diagnostic.",
                       style: TextStyle(fontSize: 12),
@@ -160,8 +160,8 @@ class _IapDiagnosticsViewState extends State<IapDiagnosticsView> {
                 itemCount: IapDebugLogger.logs.length,
                 itemBuilder: (ctx, i) {
                   final line = IapDebugLogger.logs[i];
-                  final isError = line.contains('❌');
-                  final isSuccess = line.contains('✅');
+                  final isError = line.contains('');
+                  final isSuccess = line.contains('');
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: SelectableText(
@@ -196,12 +196,12 @@ class _IapDiagnosticsViewState extends State<IapDiagnosticsView> {
       IapDebugLogger.log('Purchases.isConfigured = $isConfigured');
       if (!isConfigured) {
         IapDebugLogger.log(
-          '❌ RevenueCat n\'est pas configuré. Sur iOS, ça ne devrait '
+          'RevenueCat n\'est pas configuré. Sur iOS, ça ne devrait '
           'jamais arriver — vérifie main.dart / _initRevenueCat().',
         );
       }
     } catch (e) {
-      IapDebugLogger.log('❌ Erreur en vérifiant isConfigured : $e');
+      IapDebugLogger.log('Erreur en vérifiant isConfigured : $e');
     }
     setState(() => _isTesting = false);
   }
@@ -220,13 +220,13 @@ class _IapDiagnosticsViewState extends State<IapDiagnosticsView> {
         final id = plan.appleProductId;
         IapDebugLogger.log('Plan "${plan.name}" → apple_product_id = "$id"');
         if (id == null || id.isEmpty) {
-          IapDebugLogger.log('  ❌ Champ apple_product_id vide côté admin pour ce plan.');
+          IapDebugLogger.log('  Champ apple_product_id vide côté admin pour ce plan.');
           continue;
         }
         await _testProductId(id);
       }
     } catch (e) {
-      IapDebugLogger.log('❌ Erreur fetchSubscriptions : $e');
+      IapDebugLogger.log('Erreur fetchSubscriptions : $e');
     }
     setState(() => _isTesting = false);
   }
@@ -244,16 +244,16 @@ class _IapDiagnosticsViewState extends State<IapDiagnosticsView> {
     try {
       final products = await Purchases.getProducts([id]);
       if (products.isEmpty) {
-        IapDebugLogger.log('  ❌ "$id" → 0 produit retourné par StoreKit.');
+        IapDebugLogger.log('  "$id" → 0 produit retourné par StoreKit.');
       } else {
         for (final p in products) {
           IapDebugLogger.log(
-            '  ✅ "$id" → ${p.identifier} | ${p.title} | ${p.priceString}',
+            '  "$id" → ${p.identifier} | ${p.title} | ${p.priceString}',
           );
         }
       }
     } catch (e) {
-      IapDebugLogger.log('  ❌ Exception sur "$id" : $e');
+      IapDebugLogger.log('  Exception sur "$id" : $e');
     }
   }
 
@@ -270,7 +270,7 @@ class _IapDiagnosticsViewState extends State<IapDiagnosticsView> {
         'abonnements actifs = ${info.activeSubscriptions.toList()}',
       );
     } catch (e) {
-      IapDebugLogger.log('❌ Erreur getCustomerInfo : $e');
+      IapDebugLogger.log('Erreur getCustomerInfo : $e');
     }
     setState(() => _isTesting = false);
   }

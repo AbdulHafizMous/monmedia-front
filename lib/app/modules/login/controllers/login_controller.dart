@@ -118,14 +118,14 @@ class LoginController extends GetxController {
         return;
       }
 
-      // step = 'google.signOut';
+      step = 'google.signOut';
       // 0. Nettoie toute session Google résiduelle/corrompue avant de relancer
       //    le flux (évite les échecs silencieux au 2e essai sur iPad/iPhone).
-      // try {
-      //  await GoogleSignIn.instance.signOut();
-      // } catch (_) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {
         // Ignoré : pas de session à nettoyer.
-      // }
+      }
 
       step = 'google.authenticate';
       // 1. Obtient le Google ID Token
@@ -410,7 +410,7 @@ class LoginController extends GetxController {
   // Modifie ces valeurs pour tester les différents cas
   // ══════════════════════════════════════════════════════════════════════════
   Map<String, dynamic> _mockSocialResponse({required String provider}) {
-    // 🔧 Change ces valeurs pour tester chaque cas :
+    // Change ces valeurs pour tester chaque cas :
     // Cas 1 — connexion directe         : is_active: true,  is_otp_verified: true,  needs_completion: false
     // Cas 2 — complétion profil         : is_active: true,  is_otp_verified: true,  needs_completion: true
     // Cas 3 — OTP à valider             : is_active: true,  is_otp_verified: false, needs_completion: false

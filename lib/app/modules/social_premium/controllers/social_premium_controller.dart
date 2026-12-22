@@ -149,7 +149,7 @@ class SocialPremiumController extends GetxController {
     );
     if (appleProductId == null || appleProductId.isEmpty) {
       IapDebugLogger.log(
-        '❌ apple_product_id vide pour ce plan — rempli côté admin ?',
+        'apple_product_id vide pour ce plan — rempli côté admin ?',
       );
       _showPaymentFailedDialog(
         context,
@@ -174,7 +174,7 @@ class SocialPremiumController extends GetxController {
       }
       if (products.isEmpty) {
         IapDebugLogger.log(
-          '❌ AUCUN PRODUIT TROUVÉ pour "$appleProductId". Causes possibles : '
+          'AUCUN PRODUIT TROUVÉ pour "$appleProductId". Causes possibles : '
           'Paid Applications Agreement non actif, produit pas en review/approuvé, '
           'Product ID différent entre ASC/RevenueCat/admin, clé API RevenueCat invalide.',
         );
@@ -186,7 +186,7 @@ class SocialPremiumController extends GetxController {
       final result = await Purchases.purchase(
         PurchaseParams.storeProduct(products.first),
       );
-      IapDebugLogger.log('✅ Achat StoreKit réussi côté client.');
+      IapDebugLogger.log('Achat StoreKit réussi côté client.');
 
       final transactionId =
           result.storeTransaction.transactionIdentifier;
@@ -203,7 +203,7 @@ class SocialPremiumController extends GetxController {
       );
     } on PlatformException catch (e) {
       final code = PurchasesErrorHelper.getErrorCode(e);
-      IapDebugLogger.log('❌ PlatformException : code=$code message=${e.message}');
+      IapDebugLogger.log('PlatformException : code=$code message=${e.message}');
       if (code != PurchasesErrorCode.purchaseCancelledError) {
         _showPaymentFailedDialog(
           context,
@@ -211,7 +211,7 @@ class SocialPremiumController extends GetxController {
         );
       }
     } catch (e) {
-      IapDebugLogger.log('❌ Erreur inattendue RevenueCat : $e');
+      IapDebugLogger.log('Erreur inattendue RevenueCat : $e');
       debugPrint('RevenueCat subscribe error: $e');
       _showPaymentFailedDialog(context, 'Une erreur inattendue est survenue.');
     } finally {

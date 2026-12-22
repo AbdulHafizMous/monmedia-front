@@ -108,10 +108,10 @@ class NotifsPageController extends GetxController {
           (i) => AppNotification(
             id: i + 1,
             title: i % 3 == 0
-                ? '🎬 Nouveau contenu'
+                ? 'Nouveau contenu'
                 : i % 3 == 1
-                ? '🔔 Notification'
-                : '🎁 Offre spéciale',
+                ? 'Notification'
+                : 'Offre spéciale',
             body: 'Description de la notification numéro ${i + 1}.',
             type: i % 3 == 0
                 ? 'media'

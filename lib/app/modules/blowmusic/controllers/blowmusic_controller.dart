@@ -130,6 +130,17 @@ class BmEpisode {
 
 enum BmPlaybackState { idle, loading, playing, paused, error }
 
+/// Une qualité proposée par la playlist maître HLS d'un titre (240p, 360p, 480p, 720p, 1080p…).
+/// Pour un titre audio, `height` vaut 0 et seul le débit est connu.
+class BmQualityOption {
+  final int height;
+  final int bandwidth;
+  final String url;
+  const BmQualityOption({required this.height, required this.bandwidth, required this.url});
+
+  String get label => height > 0 ? '${height}p' : '${(bandwidth / 1000).round()} kbit/s';
+}
+
 class BlowMusicController extends GetxController {
   final currentTab = 1.obs; // Blowmusic s'ouvre directement sur le LIVE
   final playerOpen = false.obs; // plein écran du lecteur ouvert (masque le mini-lecteur)
@@ -178,10 +189,14 @@ class BlowMusicController extends GetxController {
   static const _audioOnlyKey = 'bm_audio_only';
   final audioOnly = false.obs;
 
-  /// « Économie de données » : les vidéos HLS (playlists) sont lues en basse qualité
-  /// (≤ 360p). Sans effet sur les directs. Appliqué au prochain titre lancé.
-  static const _dataSaverKey = 'bm_data_saver';
-  final dataSaver = false.obs;
+  /// Qualité de lecture des titres HLS (playlists) : 'auto' (la lecture s'adapte à la connexion),
+  /// 'saver' (économie de données : 360p ou moins) ou une hauteur précise ('480', '720'…).
+  /// Sans effet sur les directs. Choix mémorisé entre les sessions.
+  static const _qualityKey = 'bm_quality';
+  final quality = 'auto'.obs;
+
+  /// Qualités disponibles pour le titre en cours (vide si le titre n'est pas en HLS multi-qualités).
+  final qualities = <BmQualityOption>[].obs;
 
   /// Filtre de la bibliothèque : all | audio | video
   final libType = 'all'.obs;
@@ -200,7 +215,7 @@ class BlowMusicController extends GetxController {
   void onInit() {
     super.onInit();
     audioOnly.value = GetStorage().read<bool>(_audioOnlyKey) ?? false;
-    dataSaver.value = GetStorage().read<bool>(_dataSaverKey) ?? false;
+    quality.value = GetStorage().read<String>(_qualityKey) ?? 'auto';
     loadHome();
     loadFavorites();
     loadPlaylists();
@@ -409,14 +424,14 @@ class BlowMusicController extends GetxController {
     }
   }
 
-  /// Lit la playlist maître HLS et renvoie l'URL de la variante la plus légère
-  /// (≤ 360p, ou la plus petite en « audio seul »). Toute erreur → URL d'origine.
-  Future<String> _lowVariantUrl(String master, {required bool audioOnlyMode}) async {
+  /// Lit la playlist maître HLS d'un titre et liste ses qualités (vide si ce n'est pas une playlist maître).
+  Future<List<BmQualityOption>> _loadVariants(String master) async {
     try {
       final res = await http.get(Uri.parse(master)).timeout(const Duration(seconds: 6));
-      if (res.statusCode != 200 || !res.body.contains('#EXT-X-STREAM-INF')) return master;
+      if (res.statusCode != 200 || !res.body.contains('#EXT-X-STREAM-INF')) return const [];
       final lines = res.body.split(RegExp(r'[\r\n]+')).map((l) => l.trim()).toList();
-      final variants = <({int bw, int h, String uri})>[];
+      final base = Uri.parse(master);
+      final out = <BmQualityOption>[];
       for (var i = 0; i < lines.length - 1; i++) {
         if (!lines[i].startsWith('#EXT-X-STREAM-INF')) continue;
         final bw = int.tryParse(RegExp(r'BANDWIDTH=(\d+)').firstMatch(lines[i])?.group(1) ?? '') ?? 0;
@@ -425,23 +440,34 @@ class BlowMusicController extends GetxController {
         while (j < lines.length && (lines[j].isEmpty || lines[j].startsWith('#'))) {
           j++;
         }
-        if (j < lines.length) variants.add((bw: bw, h: h, uri: lines[j]));
+        if (j >= lines.length) continue;
+        var u = base.resolve(lines[j]);
+        // Lien signé : on garde les paramètres de la playlist maître.
+        if (!u.hasQuery && base.hasQuery) u = u.replace(query: base.query);
+        out.add(BmQualityOption(height: h, bandwidth: bw, url: u.toString()));
       }
-      if (variants.isEmpty) return master;
-      variants.sort((a, b) => a.bw.compareTo(b.bw));
-      var pick = variants.first;
-      if (!audioOnlyMode) {
-        final ok = variants.where((v) => v.h > 0 && v.h <= 360).toList();
-        if (ok.isNotEmpty) pick = ok.last;
-      }
-      final base = Uri.parse(master);
-      var out = base.resolve(pick.uri);
-      // Lien signé (token Bunny) : on garde les paramètres de la playlist maître.
-      if (!out.hasQuery && base.hasQuery) out = out.replace(query: base.query);
-      return out.toString();
+      out.sort((a, b) => a.bandwidth.compareTo(b.bandwidth));
+      return out;
     } catch (_) {
-      return master;
+      return const [];
     }
+  }
+
+  /// URL à lire selon la qualité choisie. « Audio seul » prend toujours la plus légère.
+  String _pickVariant(List<BmQualityOption> vs, String master, {required bool audioOnlyMode}) {
+    if (vs.isEmpty) return master;
+    if (audioOnlyMode) return vs.first.url;
+    final q = quality.value;
+    if (q == 'auto') return master;
+    if (q == 'saver') {
+      final low = vs.where((v) => v.height > 0 && v.height <= 360).toList();
+      return (low.isNotEmpty ? low.last : vs.first).url;
+    }
+    final want = int.tryParse(q) ?? 0;
+    final exact = vs.where((v) => v.height == want).toList();
+    if (exact.isNotEmpty) return exact.first.url;
+    final below = vs.where((v) => v.height > 0 && v.height <= want).toList();
+    return below.isNotEmpty ? below.last.url : master;
   }
 
   /// Initialise le lecteur avec une URL
@@ -460,10 +486,12 @@ class BlowMusicController extends GetxController {
     // Vidéo HLS à la demande (playlists) : en économie de données ou en « audio seul »,
     // on lit la plus petite qualité au lieu de laisser le lecteur monter en HD.
     var finalUrl = resolvedUrl;
-    if (!isLiveStream &&
-        resolvedUrl.toLowerCase().contains('.m3u8') &&
-        (dataSaver.value || videoMode == false)) {
-      finalUrl = await _lowVariantUrl(resolvedUrl, audioOnlyMode: videoMode == false);
+    if (!isLiveStream && resolvedUrl.toLowerCase().contains('.m3u8')) {
+      final vs = await _loadVariants(resolvedUrl);
+      qualities.assignAll(vs);
+      finalUrl = _pickVariant(vs, resolvedUrl, audioOnlyMode: videoMode == false);
+    } else {
+      qualities.clear();
     }
 
     // Déterminer si le flux est susceptible d'être une vidéo / HLS
@@ -552,7 +580,7 @@ class BlowMusicController extends GetxController {
     );
   }
 
-  /// Ferme complètement le lecteur (bouton ✕ du mini-lecteur) : arrête le son et retire la notification média.
+  /// Ferme complètement le lecteur (bouton du mini-lecteur) : arrête le son et retire la notification média.
   Future<void> closePlayer() async {
     BmAudioService.clear();
     await _releasePlayer();
@@ -795,18 +823,35 @@ class BlowMusicController extends GetxController {
     final t = currentTrack.value;
     if (t != null && t.isVideo && !isPlayingLive.value) {
       isVideo.value = !audioOnly.value;
+      // En HLS : « audio seul » lit la plus petite qualité (moins de données), l'image revient en qualité normale.
+      _reloadCurrent();
     }
   }
 
-  /// Active / coupe l'économie de données (effet au prochain titre vidéo lancé).
-  void toggleDataSaver() {
-    dataSaver.value = !dataSaver.value;
-    GetStorage().write(_dataSaverKey, dataSaver.value);
-    ToastHelper.showToast(
-      dataSaver.value
-          ? 'Économie de données activée : vidéos en basse qualité au prochain titre.'
-          : 'Qualité automatique rétablie au prochain titre.',
-    );
+  /// Change la qualité de lecture ; le titre en cours est rechargé à la même position.
+  Future<void> setQuality(String q) async {
+    if (quality.value == q) return;
+    quality.value = q;
+    GetStorage().write(_qualityKey, q);
+    await _reloadCurrent();
+  }
+
+  /// Recharge le titre en cours (nouvelle qualité, « audio seul » activé / coupé) sans perdre la position.
+  Future<void> _reloadCurrent() async {
+    final t = currentTrack.value;
+    final ctl = videoPlayerController;
+    if (t == null || ctl == null || isPlayingLive.value || !t.playUrl.toLowerCase().contains('.m3u8')) return;
+    final pos = position.value;
+    final wasPlaying = isPlaying.value;
+    _endHandled = false;
+    await _initPlayer(t.playUrl, isLiveStream: false, videoMode: t.isVideo && !audioOnly.value);
+    final fresh = videoPlayerController;
+    if (fresh == null) return;
+    if (pos > Duration.zero) await fresh.seekTo(pos);
+    if (!wasPlaying) {
+      await fresh.pause();
+      playbackState.value = BmPlaybackState.paused;
+    }
   }
 
   void setLibType(String t) {

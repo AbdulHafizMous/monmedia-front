@@ -173,15 +173,15 @@ class _BmPlayerPageState extends State<BmPlayerPage>
                             ],
                           ),
                         ),
-                        if (t.isVideo)
+                        if (ctrl.qualities.length > 1)
                           IconButton(
-                            tooltip: ctrl.dataSaver.value
-                                ? 'Qualité automatique'
-                                : 'Économie de données',
-                            onPressed: ctrl.toggleDataSaver,
+                            tooltip: 'Qualité',
+                            onPressed: () => _showQualitySheet(context, ctrl, accent),
                             icon: Icon(
-                              Icons.data_saver_on_rounded,
-                              color: ctrl.dataSaver.value ? accent : Colors.white,
+                              Icons.tune_rounded,
+                              color: ctrl.quality.value == 'auto'
+                                  ? Colors.white
+                                  : accent,
                               size: 26,
                             ),
                           ),
@@ -965,4 +965,42 @@ class _VideoStage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Choix de la qualité de lecture : automatique, économie de données ou une résolution précise.
+void _showQualitySheet(BuildContext context, BlowMusicController ctrl, Color accent) {
+  final heights = ctrl.qualities.where((q) => q.height > 0).map((q) => q.height).toSet().toList()..sort();
+  final options = <(String, String, String)>[
+    ('auto', 'Automatique', 'S\'adapte à votre connexion'),
+    ('saver', 'Économie de données', '360p ou moins'),
+    for (final h in heights) ('$h', '${h}p', h >= 720 ? 'Haute définition' : 'Standard'),
+  ];
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFF1B1B22),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (ctx) => SafeArea(
+      child: Obx(
+        () => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            const Text('Qualité de lecture', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
+            const SizedBox(height: 8),
+            for (final o in options)
+              ListTile(
+                title: Text(o.$2, style: const TextStyle(color: Colors.white)),
+                subtitle: Text(o.$3, style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                trailing: ctrl.quality.value == o.$1 ? Icon(Icons.check_rounded, color: accent) : null,
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  ctrl.setQuality(o.$1);
+                },
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    ),
+  );
 }

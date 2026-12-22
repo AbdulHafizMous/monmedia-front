@@ -49,7 +49,7 @@ Future<void> _initRevenueCat() async {
     if (REVENUECAT_IOS_API_KEY.isEmpty ||
         REVENUECAT_IOS_API_KEY.contains('REPLACE_WITH')) {
       IapDebugLogger.log(
-        '⚠️ ALERTE : REVENUECAT_IOS_API_KEY est vide ou est encore le placeholder !',
+        'ALERTE : REVENUECAT_IOS_API_KEY est vide ou est encore le placeholder !',
       );
     }
 
@@ -65,12 +65,12 @@ Future<void> _initRevenueCat() async {
     }
 
     await Purchases.configure(configuration);
-    IapDebugLogger.log('✅ Purchases.configure() terminé sans erreur');
+    IapDebugLogger.log('Purchases.configure() terminé sans erreur');
 
     final isConfigured = await Purchases.isConfigured;
     IapDebugLogger.log('Purchases.isConfigured = $isConfigured');
   } catch (e, st) {
-    IapDebugLogger.log('❌ ERREUR _initRevenueCat : $e');
+    IapDebugLogger.log('ERREUR _initRevenueCat : $e');
     debugPrint('_initRevenueCat error: $e\n$st');
   }
 }

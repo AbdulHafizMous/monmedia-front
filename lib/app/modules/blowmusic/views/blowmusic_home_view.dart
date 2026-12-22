@@ -593,7 +593,7 @@ class _HomeTab extends StatelessWidget {
               children: [
                 _SectionHeader(
                   title: 'Playlists suggérées',
-                  icon: Icons.auto_awesome_rounded,
+                  icon: Icons.queue_music_rounded,
                   count: list.length,
                   accent: accent,
                   fg: fg,
@@ -1834,7 +1834,7 @@ class _PlaylistsTab extends StatelessWidget {
             if (ctrl.suggestedPlaylists.isNotEmpty) ...[
               _SectionHeader(
                 title: 'Suggérées pour vous',
-                icon: Icons.auto_awesome_rounded,
+                icon: Icons.queue_music_rounded,
                 count: ctrl.suggestedPlaylists.length,
                 accent: accent,
                 fg: fg,

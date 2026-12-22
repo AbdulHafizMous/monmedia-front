@@ -102,7 +102,7 @@ class AuthDiagnostics {
         '${describe(error)}'
         '${hint0 != null ? '\n\nPiste : $hint0' : ''}';
 
-    debugPrint('❌ AUTH\n$text\n${stack ?? ''}');
+    debugPrint('AUTH\n$text\n${stack ?? ''}');
     if (!kAuthDebugDialog) return;
 
     Get.dialog(

@@ -318,7 +318,7 @@ class _ComingSoonBanner extends StatelessWidget {
               color: GPTheme.primaryColor.withValues(alpha: 0.12),
             ),
             child: Icon(
-              Icons.auto_awesome_rounded,
+              Icons.grid_view_rounded,
               color: GPTheme.primaryColor,
               size: 22,
             ),

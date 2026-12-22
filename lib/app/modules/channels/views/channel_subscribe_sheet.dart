@@ -1,6 +1,6 @@
 // Bottom sheet de la chaîne : choisir un plan et s'abonner (Moneroo), ou
 // gérer son abonnement (état, expiration, renouvellement, résiliation).
-// Ouvert par le bouton ⚙ en haut à droite de la page d'une chaîne.
+// Ouvert par le bouton en haut à droite de la page d'une chaîne.
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io' show Platform;
 

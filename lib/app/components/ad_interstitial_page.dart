@@ -292,7 +292,7 @@ class _AdInterstitialPageState extends State<AdInterstitialPage> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
-          child: const Text('Fermer ✕', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+          child: const Text('Fermer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
         ),
       );
     }

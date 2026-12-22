@@ -331,7 +331,7 @@ class _ShortPageState extends State<_ShortPage> {
       if (pid == null) return;
       await RequestService().post(confirm, data: {'payment_id': pid});
       await widget.ctrl.loadMore(reset: true);
-      ToastHelper.showToast('Short débloqué ✅', backgroundColor: Colors.green, textColor: Colors.white);
+      ToastHelper.showToast('Short débloqué ', backgroundColor: Colors.green, textColor: Colors.white);
     } on DioException catch (e) {
       final msg = e.response?.data is Map ? e.response?.data['message']?.toString() : null;
       ToastHelper.showToast(msg ?? 'Le paiement a échoué.', backgroundColor: Colors.red, textColor: Colors.white);

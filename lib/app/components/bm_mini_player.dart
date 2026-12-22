@@ -5,7 +5,7 @@
 // est en cours et que l'utilisateur est HORS de l'écran Blowmusic (qui a déjà
 // son propre mini-lecteur dans sa bottom bar) et hors du lecteur plein écran.
 //
-// ⚠️ Ce widget vit AU-DESSUS du Navigator : pas de Overlay (donc pas de
+// Ce widget vit AU-DESSUS du Navigator : pas de Overlay (donc pas de
 // Tooltip), pas de Material ancestor → on en ajoute un, et on navigue avec
 // Get.* / Get.overlayContext, jamais avec Navigator.of(context).
 

@@ -9,7 +9,7 @@
 //   MiniMedia.close()                              → ferme la fenêtre (garde la reprise)
 //   MiniMedia.hasSeek / MiniMedia.takeSeek()       → reprise après « Agrandir »
 //
-// ⚠️ Comme BmMiniPlayerOverlay, ce widget vit AU-DESSUS du Navigator (builder
+// Comme BmMiniPlayerOverlay, ce widget vit AU-DESSUS du Navigator (builder
 // de GetMaterialApp) : on navigue via Get.*, pas via Navigator.of(context).
 
 import 'dart:async';
@@ -90,7 +90,7 @@ class MiniMedia {
     Future.microtask(() => _current.value = null);
   }
 
-  /// Fermeture par l'utilisateur (✕) : on oublie aussi toute reprise.
+  /// Fermeture par l'utilisateur () : on oublie aussi toute reprise.
   static void dismiss() {
     _seek = null;
     _seekAt = null;

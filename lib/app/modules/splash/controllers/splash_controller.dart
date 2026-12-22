@@ -56,7 +56,7 @@ class SplashController extends GetxController {
       // ── Mock ───────────────────────────────────────────────────────────
       if (useMock) {
         await Future.delayed(const Duration(milliseconds: 500));
-        // 🔧 Change '1.0.0' par une version différente pour tester l'écran update
+        // Change '1.0.0' par une version différente pour tester l'écran update
         const String mockBackendVersion = '1.0.0';
         debugPrint(
           'Version check (mock): local=$kAppVersion backend=$mockBackendVersion',
